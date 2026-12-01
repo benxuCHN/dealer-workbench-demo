@@ -322,7 +322,7 @@ dialog::backdrop { background: var(--color-veil); overflow: hidden; overscroll-b
   .module-nav a { justify-content: center; min-block-size: 50px; padding: var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-3); white-space: normal; text-align: center; }
   .module-nav a[aria-current="page"] { border-color: var(--color-accent); box-shadow: inset 0 -2px var(--color-accent); }
   .jump-to-modules { display: inline-flex; color: var(--color-accent-ink); }
-  #action-title { scroll-margin-block-start: var(--space-sm); }
+  #action-title, #call-result-title { scroll-margin-block-start: var(--space-sm); }
 }
 @media (max-width: 45rem) {
   .workspace-grid { grid-template-columns: minmax(0,1fr); }
@@ -1251,7 +1251,7 @@ function callEvidence(item) {
       <details id="call-transcript"${item.stage === 1 ? " open" : ""}><summary>查看通话逐字稿</summary><p>${escapeHtml(sample?.transcript || item.transcript)}</p></details>
     </div>`;
   return `<section class="source-block call-evidence">
-    <div class="evidence-heading"><h3>外呼回执</h3>${badge(status, item.stage >= 1 ? "green" : "amber")}</div>
+    <div class="evidence-heading"><h3 id="call-result-title" tabindex="-1">外呼回执</h3>${badge(status, item.stage >= 1 ? "green" : "amber")}</div>
     <small>${escapeHtml(meta)} · 模拟平台回执${item.stage >= 1 && sample ? " · 合成语音样例" : ""}</small>
     ${playback || ""}
   </section>`;
@@ -1356,7 +1356,7 @@ function render(focus = "") {
     else link.removeAttribute("aria-current");
   });
   audience.value = role;
-  if (focus) (document.querySelector(focus) ?? main.querySelector("h1"))?.focus({ preventScroll: focus !== "#action-title" });
+  if (focus) (document.querySelector(focus) ?? main.querySelector("h1"))?.focus({ preventScroll: !["#action-title", "#call-result-title"].includes(focus) });
 }
 
 const leadTransitions = {
@@ -1466,7 +1466,7 @@ function processAction(event) {
   const actor = action === "receiveRecording" || action === "noAnswer" ? "system" : role;
   record.history.push({ role: actor, action: label, at, note });
   save();
-  render("#action-title");
+  render(action === "receiveRecording" ? "#call-result-title" : "#action-title");
   announce(label);
 }
 
