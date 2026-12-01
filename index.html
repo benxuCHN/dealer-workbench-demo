@@ -245,7 +245,7 @@ dialog::backdrop { background: var(--color-veil); overflow: hidden; overscroll-b
 .module-nav a:hover { background: var(--color-paper-2); }
 .module-nav a[aria-current="page"] { border-inline-start-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
 .nav-symbol { inline-size: 17px; line-height: 1; text-align: center; font-size: var(--text-md); }
-.nav-toggle { display: none; }
+.module-nav-title, .jump-to-modules { display: none; }
 .main { min-width: 0; padding-block: var(--space-lg) var(--space-xl); }
 .page-intro { padding-block-start: var(--space-xs); }
 .module-section + .module-section, .module-stack > * + * { margin-block-start: var(--space-lg); }
@@ -290,38 +290,50 @@ dialog::backdrop { background: var(--color-veil); overflow: hidden; overscroll-b
 .report-table thead th[data-number] { text-align: end; }
 .report-table tbody th { position: sticky; inset-inline-start: 0; background: var(--color-paper-3); }
 .report-table tr:last-child > * { border-block-end: 0; }
-.nav-toggle:active { transform: translateY(1px); }
+@container (width < 31rem) {
+  .report-table th, .report-table td { padding-inline: var(--space-2xs); }
+  .report-table tr > :first-child { padding-inline-start: var(--space-xs); }
+  .report-table tr > :last-child { padding-inline-end: var(--space-xs); }
+}
 @media (max-width: 72rem) {
   .workbench { gap: var(--space-lg); }
   :root { --nav-width: 189px; }
 }
 @media (max-width: 61rem) {
+  html { scroll-padding-top: 65px; }
+  .masthead { position: sticky; inset-block-start: 0; z-index: var(--z-sticky-nav); }
+  .masthead-inner { padding-block: var(--space-2xs); }
   .workbench { display: block; }
-  .module-nav { border-inline-end: 0; border-block-end: 1px solid var(--color-rule); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-sm); padding: var(--space-sm) 0; }
-  .nav-group + .nav-group { margin: 0; padding: 0; border: 0; }
-  .nav-toggle:not([hidden]) { display: inline-flex; }
-  .nav-toggle { color: var(--color-accent-ink); }
+  .module-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--space-xs); padding: var(--space-md) 0; border-inline-end: 0; border-block-end: 1px solid var(--color-rule); }
+  .module-nav-title { display: block; grid-column: 1 / -1; margin-block-end: var(--space-2xs); font-size: var(--text-md); }
+  .nav-group { display: contents; }
+  .nav-heading { display: none; }
+  .module-nav a { justify-content: center; min-block-size: 50px; padding: var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-3); white-space: normal; text-align: center; }
+  .module-nav a[aria-current="page"] { border-color: var(--color-accent); box-shadow: inset 0 -2px var(--color-accent); }
+  .jump-to-modules { display: inline-flex; color: var(--color-accent-ink); }
+  #action-title { scroll-margin-block-start: var(--space-sm); }
 }
 @media (max-width: 45rem) {
   .workspace-grid { grid-template-columns: minmax(0,1fr); }
-  .module-nav { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
-  .module-nav .nav-group:first-child { grid-column: 1 / -1; }
+  .module-nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .module-nav a { flex-direction: column; gap: var(--space-2xs); min-block-size: 58px; font-size: 0.8125rem; line-height: 1.3; }
+  .main :is(input, select, textarea) { font-size: var(--text-md); }
   .main { padding-block: var(--space-md) var(--space-xl); }
 }
 @media (max-width: 34rem) {
   .workbench.container, .masthead .container { padding-inline: var(--space-sm); }
-  .brand { font-size: var(--text-xs); }
+  .brand { font-size: var(--text-sm); }
   .brand-mark { display: none; }
   .masthead-inner { flex-wrap: nowrap; }
-  .masthead-tools { gap: 0; }
-  .navigation a, .head-action, .masthead select { padding-inline: var(--space-2xs); }
+  .masthead-tools { gap: var(--space-2xs); }
+  .head-action, .masthead select { min-inline-size: 44px; padding-inline: var(--space-2xs); }
+  .module-nav a { padding-inline: var(--space-2xs); }
+  .form-actions > .button { flex: 1 1 8rem; }
+  .module-filters .field { flex-basis: 100%; }
   .module-rows > li { padding-inline: var(--space-md); }
 }
 @media (forced-colors: active) {
   .module-nav a[aria-current="page"] { border-inline-start-color: Highlight; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-toggle:active { transform: none; }
 }
 </style>
 </head>
@@ -331,7 +343,7 @@ dialog::backdrop { background: var(--color-veil); overflow: hidden; overscroll-b
   <div class="container masthead-inner">
     <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>店总工作台</a>
     <div class="masthead-tools">
-      <button id="nav-toggle" class="head-action nav-toggle" type="button" aria-controls="workbench-nav" aria-expanded="false">模块导航</button>
+      <button id="jump-to-modules" class="head-action jump-to-modules" type="button" aria-controls="workbench-nav">全部模块</button>
       <label class="visually-hidden" for="role">当前演示身份</label>
       <select id="role">
         <option value="manager">店总</option>
@@ -344,7 +356,8 @@ dialog::backdrop { background: var(--color-veil); overflow: hidden; overscroll-b
   </div>
 </header>
 <div class="workbench container">
-  <nav id="workbench-nav" class="module-nav" aria-label="系统模块">
+  <nav id="workbench-nav" class="module-nav" aria-label="系统模块" tabindex="-1">
+    <h2 class="module-nav-title">系统模块</h2>
     <div class="nav-group">
       <a href="#overview" data-nav="overview" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>经营概览</a>
     </div>
@@ -861,24 +874,24 @@ function runModuleAction(action, key, fields) {
   announce(result);
 }
 
-function collapseWorkbenchNav() {
-  const button = document.querySelector("#nav-toggle");
-  button.setAttribute("aria-expanded", "false");
-  document.querySelector("#workbench-nav").hidden = matchMedia("(max-width: 61rem)").matches;
+function showWorkbenchRoute() {
+  const compact = matchMedia("(max-width: 61rem)").matches;
+  if (compact && route().view !== "overview") main.scrollIntoView({ block: "start" });
+  else window.scrollTo(0, 0);
 }
 
 function setupModules() {
   const nav = document.querySelector("#workbench-nav");
-  const button = document.querySelector("#nav-toggle");
-  const narrow = matchMedia("(max-width: 61rem)");
-  collapseWorkbenchNav();
-  narrow.addEventListener("change", collapseWorkbenchNav);
-  button.addEventListener("click", () => {
-    nav.hidden = !nav.hidden;
-    button.setAttribute("aria-expanded", String(!nav.hidden));
+  document.querySelector("#jump-to-modules").addEventListener("click", () => {
+    nav.scrollIntoView({ block: "start" });
+    nav.focus({ preventScroll: true });
   });
   nav.addEventListener("click", (event) => {
-    if (event.target.closest("[data-nav]")) collapseWorkbenchNav();
+    const link = event.target.closest("[data-nav]");
+    if (link?.hash === location.hash) {
+      main.querySelector("h1").focus({ preventScroll: true });
+      showWorkbenchRoute();
+    }
   });
   main.addEventListener("submit", (event) => {
     const form = event.target;
@@ -1303,10 +1316,9 @@ audience.addEventListener("change", () => {
   render();
 });
 window.addEventListener("hashchange", () => {
-  collapseWorkbenchNav();
   moduleFeedback = "";
   render("#main h1");
-  window.scrollTo(0, 0);
+  showWorkbenchRoute();
 });
 window.addEventListener("storage", (event) => {
   if (event.key !== storageKey) return;
@@ -1333,6 +1345,7 @@ dialog.addEventListener("close", () => {
 updateStorageNotice();
 setupModules();
 render();
+if (route().view !== "overview") showWorkbenchRoute();
 </script>
 </body>
 </html>
