@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="完整门店经营系统演示。涵盖外呼到店、客户运营、门店诊断、经营日报和一线辅导。">
+<title>店总工作台</title>
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Wayfind
+ * nav: top bar · signature: customer and remediation handoff ledger · states: ready, active, complete, empty
+ * axes: light/mono/cool · posture: committed · wayfind: platform · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, synchronized the next action with the record state. */
+
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(95.5% 0.006 250); --color-paper-2: oklch(91% 0.009 250); --color-paper-3: oklch(99.5% 0.005 250);
+  --color-ink: oklch(16% 0.014 262); --color-ink-2: oklch(29% 0.014 262); --color-muted: oklch(47% 0.016 260);
+  --color-rule: oklch(80% 0.011 250); --color-ink-rule: oklch(34% 0.014 262);
+  --color-accent: oklch(51% 0.22 264); --color-accent-2: oklch(81% 0.16 82); --color-accent-ink: oklch(99.5% 0.003 250); --color-focus: oklch(51% 0.22 264);
+  --font-display: "Chivo Mono", ui-monospace, monospace; --font-body: var(--font-display); --font-outlier: var(--font-body);
+  --radius-card: 0; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
+  --shadow-card: 0 24px 40px -24px oklch(8% 0.01 260 / 0.6);
+  --tracking-display: -0.03em; --display-weight: 800;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: var(--color-accent-2); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+.lead { font-size: var(--text-lead); line-height: 1.45; max-width: 52ch; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+.num, .figure, td.num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root {
+  --font-display: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-figure: "SFMono-Regular", Consolas, ui-monospace, monospace;
+  --color-paper: #f0f3f8;
+  --color-paper-2: #e7edf7;
+  --color-paper-3: #fcfdff;
+  --color-ink: #121e34;
+  --color-ink-2: #2b3d5b;
+  --color-muted: #485a75;
+  --color-rule: #cdd7e6;
+  --color-field: #788cab;
+  --color-dark: #13233e;
+  --color-dark-rule: #405576;
+  --color-dark-muted: #bdcde7;
+  --color-dark-focus: #ffdd8c;
+  --color-accent: #1c4cba;
+  --color-accent-hover: #153d9a;
+  --color-accent-soft: #e7efff;
+  --color-accent-ink: #fcfdff;
+  --color-focus: #1553bb;
+  --color-success: #17624a;
+  --color-success-bg: #e2f1eb;
+  --color-warn: #76480f;
+  --color-warn-bg: #ffefd3;
+  --color-error: #9b2f36;
+  --color-error-bg: #fce8e9;
+  --color-veil: rgb(14 26 47 / 0.59);
+  --radius-control: 5px;
+  --radius-card: 8px;
+  --display-weight: 700;
+  --tracking-display: -0.025em;
+  --text-section: 1.15rem;
+  --text-display: 2rem;
+  --container: 1360px;
+  --gutter: 40px;
+}
+html { scroll-padding-top: var(--space-lg); }
+h1, h2, h3 { max-width: none; line-height: 1.26; }
+h2, h3 { letter-spacing: 0; }
+p { overflow-wrap: break-word; }
+.skip { position: absolute; z-index: var(--z-toast); top: var(--space-xs); left: var(--space-xs); padding: var(--space-xs) var(--space-md); background: var(--color-paper-3); transform: translateY(-200%); }
+.skip:focus-visible { transform: none; }
+.masthead { background: var(--color-dark); color: var(--color-accent-ink); }
+.masthead :focus-visible { outline-color: var(--color-dark-focus); }
+.masthead-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-sm); color: inherit; text-decoration: none; white-space: nowrap; font-weight: 700; }
+.brand-mark { display: inline-flex; align-items: end; gap: var(--space-3xs); inline-size: 30px; block-size: 30px; padding: var(--space-2xs); border-radius: var(--radius-control); background: var(--color-accent); }
+.brand-mark i { flex: 1; display: block; height: 47%; background: var(--color-accent-ink); }
+.brand-mark i:nth-child(2) { height: 68%; }
+.brand-mark i:nth-child(3) { height: 90%; }
+.navigation, .masthead-tools { display: flex; align-items: center; gap: var(--space-2xs); }
+.navigation a, .head-action, .masthead select { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-dark-muted); padding-inline: var(--space-sm); font-size: var(--text-sm); white-space: nowrap; }
+.navigation a { text-decoration: none; border-bottom: 2px solid transparent; }
+.navigation a:hover, .navigation a[aria-current] { color: var(--color-accent-ink); border-bottom-color: var(--color-dark-focus); }
+.head-action { border: 1px solid transparent; background: transparent; cursor: pointer; border-radius: var(--radius-control); }
+.head-action:hover { color: var(--color-accent-ink); background: var(--color-dark-rule); }
+.masthead select { background: var(--color-dark); color: var(--color-accent-ink); min-width: 124px; border: 1px solid var(--color-field); border-radius: var(--radius-control); }
+.masthead select option { color: var(--color-ink); background: var(--color-paper-3); }
+.main { padding-block: var(--space-xl); min-height: 75svh; }
+.page-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.page-intro p { margin-top: var(--space-xs); color: var(--color-muted); }
+.mode { color: var(--color-warn); background: var(--color-warn-bg); border: 1px solid var(--color-rule); border-radius: var(--radius-control); padding: var(--space-2xs) var(--space-xs); white-space: nowrap; font-size: var(--text-sm); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); background: var(--color-dark); color: var(--color-accent-ink); border-radius: var(--radius-card); margin-bottom: var(--space-lg); }
+.stats > div { padding: var(--space-lg); border-inline-end: 1px solid var(--color-dark-rule); }
+.stats > div:last-child { border-inline-end: 0; }
+.stats strong { display: block; color: var(--color-accent-ink); font: 700 var(--text-3xl)/1.14 var(--font-figure); margin-bottom: var(--space-xs); }
+.stats span { color: var(--color-dark-muted); font-size: var(--text-sm); }
+.route-grid, .overview-grid, .detail-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.route-grid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: var(--space-lg); }
+.panel, .route, .fallback { background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.route { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); padding: var(--space-lg); text-decoration: none; }
+.route:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.route-meta { margin-top: var(--space-xs); color: var(--color-muted); font-size: var(--text-sm); }
+.route-enter { color: var(--color-accent); font-weight: 700; font-size: var(--text-sm); white-space: nowrap; }
+.overview-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-rule); }
+.panel-body, .fallback { padding: var(--space-lg); }
+.badge { display: inline-block; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-control); background: var(--color-paper-2); color: var(--color-muted); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
+.badge[data-tone="blue"] { color: var(--color-accent); background: var(--color-accent-soft); }
+.badge[data-tone="green"] { color: var(--color-success); background: var(--color-success-bg); }
+.badge[data-tone="amber"] { color: var(--color-warn); background: var(--color-warn-bg); }
+.record-list, .timeline, .queue, .steps { padding: 0; margin: 0; list-style: none; }
+.record-list > li + li, .queue > li + li { border-top: 1px solid var(--color-rule); }
+.record-link, .queue-link { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-xs); min-height: 60px; padding: var(--space-xs) var(--space-md); text-decoration: none; }
+.record-link:hover, .queue-link:hover { background: var(--color-paper-2); }
+.queue-link { padding-inline: var(--space-lg); }
+.queue-link strong, .record-link strong { display: block; overflow-wrap: break-word; font-size: var(--text-sm); }
+.queue-link small, .record-link small { display: block; margin-top: var(--space-2xs); color: var(--color-muted); font-size: var(--text-xs); }
+.record-link[aria-current] { background: var(--color-accent-soft); box-shadow: inset 3px 0 var(--color-accent); }
+.detail-grid { grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr); }
+.detail-aside { display: grid; gap: var(--space-lg); }
+.record-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-md); }
+.record-heading p { margin-top: var(--space-xs); color: var(--color-muted); font-size: var(--text-sm); }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); margin-block: var(--space-lg); border-block: 1px solid var(--color-rule); }
+.steps > li { color: var(--color-muted); font-size: var(--text-xs); padding: var(--space-sm) var(--space-2xs); text-align: center; line-height: 1.35; }
+.steps > li[aria-current] { background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
+.steps > li.passed { color: var(--color-success); }
+.step-mark { display: grid; place-items: center; width: 22px; height: 22px; margin: 0 auto var(--space-2xs); border: 1px solid var(--color-rule); border-radius: var(--radius-control); font-family: var(--font-figure); }
+li[aria-current] .step-mark { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+li.passed .step-mark { background: var(--color-success-bg); border-color: var(--color-success); }
+.action-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-xs); }
+.action-desc { color: var(--color-muted); font-size: var(--text-sm); margin-bottom: var(--space-md); }
+.actor { color: var(--color-muted); font-size: var(--text-sm); }
+.actor-switch { margin-top: var(--space-md); }
+.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-sm) var(--space-md); }
+.field { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+input, select, textarea { min-width: 0; width: 100%; max-width: 100%; border: 1px solid var(--color-field); border-radius: var(--radius-control); background: var(--color-paper-3); color: var(--color-ink); padding: var(--space-xs); font-weight: 400; }
+input, select { min-height: 44px; }
+textarea { resize: vertical; min-height: 80px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 1px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.button { border: 1px solid var(--color-field); border-radius: var(--radius-control); min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--space-md); font: 700 var(--text-sm)/1.1 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer; background: var(--color-paper-3); color: var(--color-ink); }
+.button:hover { background: var(--color-paper-2); }
+.button:active, .head-action:active { transform: translateY(1px); }
+.button:disabled { opacity: 0.6; cursor: not-allowed; }
+.button[aria-busy="true"] { cursor: progress; }
+.primary { color: var(--color-accent-ink); background: var(--color-accent); border-color: var(--color-accent); }
+.primary:hover { background: var(--color-accent-hover); }
+.source-block { border-left: 2px solid var(--color-field); padding: var(--space-sm) var(--space-md); background: var(--color-paper); margin-bottom: var(--space-md); }
+.source-block strong { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-sm); }
+.source-block p { font-size: var(--text-sm); white-space: pre-line; }
+.source-block small { display: block; color: var(--color-muted); margin-top: var(--space-xs); }
+details { margin-bottom: var(--space-md); }
+summary { cursor: pointer; font-size: var(--text-sm); min-height: 32px; }
+.records { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-sm) var(--space-md); margin: 0 0 var(--space-md); }
+.records dt { color: var(--color-muted); font-size: var(--text-xs); }
+.records dd { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.timeline { padding: var(--space-md) var(--space-lg); }
+.timeline > li { position: relative; padding: var(--space-2xs) 0 var(--space-sm) var(--space-sm); border-left: 1px solid var(--color-rule); }
+.timeline > li:last-child { padding-bottom: var(--space-2xs); }
+.timeline > li::before { content: ""; position: absolute; left: -3px; top: var(--space-xs); width: 5px; height: 5px; background: var(--color-accent); }
+.timeline strong { display: block; font-size: var(--text-xs); }
+.timeline time, .timeline p { display: block; color: var(--color-muted); font-size: var(--text-xs); }
+.timeline p { overflow-wrap: anywhere; }
+.empty, .error { padding: var(--space-md) var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
+.error { color: var(--color-error); }
+.outcome { padding: var(--space-md); background: var(--color-success-bg); color: var(--color-success); border-radius: var(--radius-control); }
+.outcome p { margin-top: var(--space-2xs); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.page-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs); padding-bottom: var(--space-lg); color: var(--color-muted); font-size: var(--text-xs); }
+dialog { max-width: min(28rem,calc(100% - 2rem)); border: 1px solid var(--color-field); border-radius: var(--radius-card); padding: 0; background: var(--color-paper-3); color: var(--color-ink); }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: var(--color-veil); overflow: hidden; overscroll-behavior: contain; }
+.dialog-inner { padding: var(--space-lg); }
+.dialog-inner h1 { font-size: var(--text-xl); }
+.dialog-inner p { margin-top: var(--space-xs); color: var(--color-muted); }
+.dialog-inner .form-actions { justify-content: flex-end; }
+@media (max-width: 64rem) {
+  :root { --gutter: 24px; }
+  .masthead-inner { gap: var(--space-xs); }
+  .masthead select { min-width: 104px; }
+  .detail-grid { grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); }
+}
+@media (max-width: 48rem) {
+  .masthead-inner { flex-wrap: wrap; justify-content: space-between; padding-block: var(--space-xs) 0; }
+  .navigation { order: 3; width: 100%; }
+  .masthead-tools { margin-left: auto; }
+  .main { padding-block: var(--space-lg); }
+  .overview-grid, .detail-grid, .route-grid { grid-template-columns: minmax(0,1fr); gap: var(--space-md); }
+  .stats > div { padding: var(--space-md); }
+  .detail-aside { gap: var(--space-md); }
+}
+@media (max-width: 34rem) {
+  :root { --gutter: 16px; --text-display: 1.6rem; }
+  .head-action, .masthead select { padding-inline: var(--space-xs); font-size: var(--text-xs); }
+  .brand { gap: var(--space-2xs); font-size: var(--text-sm); }
+  .brand-mark { width: 24px; height: 24px; }
+  .masthead select { min-width: 0; width: auto; }
+  .navigation a { padding-inline: var(--space-xs); }
+  .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .stats > div:nth-child(2) { border-inline-end: 0; }
+  .stats > div:nth-child(-n+2) { border-bottom: 1px solid var(--color-dark-rule); }
+  .panel-body, .route, .panel-head, .fallback { padding: var(--space-md); }
+  .fields { grid-template-columns: minmax(0,1fr); }
+  .page-intro { gap: var(--space-xs); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:active, .head-action:active { transform: none; }
+}
+
+:root {
+  --color-panel-muted: #f5f8fd;
+  --color-slate: #344968;
+  --nav-width: 224px;
+}
+.masthead-inner { min-height: 65px; }
+.workbench { display: grid; grid-template-columns: var(--nav-width) minmax(0,1fr); gap: var(--space-xl); min-height: 84svh; }
+.module-nav { padding-block: var(--space-lg) var(--space-xl); border-inline-end: 1px solid var(--color-rule); padding-inline-end: var(--space-md); }
+.nav-group + .nav-group { margin-block-start: var(--space-md); padding-block-start: var(--space-md); border-block-start: 1px solid var(--color-rule); }
+.nav-heading { margin: 0 0 var(--space-xs) var(--space-sm); color: var(--color-muted); font-size: var(--text-xs); font-weight: 700; }
+.module-nav a { color: var(--color-slate); display: flex; align-items: center; min-height: 43px; gap: var(--space-xs); padding-inline: var(--space-sm); border-inline-start: 3px solid transparent; text-decoration: none; font-size: var(--text-sm); white-space: nowrap; }
+.module-nav a:hover { background: var(--color-paper-2); }
+.module-nav a[aria-current="page"] { border-inline-start-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
+.nav-symbol { inline-size: 17px; line-height: 1; text-align: center; font-size: var(--text-md); }
+.nav-toggle { display: none; }
+.main { min-width: 0; padding-block: var(--space-lg) var(--space-xl); }
+.page-intro { padding-block-start: var(--space-xs); }
+.module-section + .module-section, .module-stack > * + * { margin-block-start: var(--space-lg); }
+.overview-modules, .module-feedback { margin-block-end: var(--space-lg); }
+#record-context > p.caption-row { margin-block: var(--space-md); }
+.text-muted { color: var(--color-muted); font-size: var(--text-sm); }
+.module-inline { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+.module-inline > .field { flex: 1 1 12rem; }
+.module-filters { margin-block-end: var(--space-md); }
+.module-section .panel-body > h3 { margin-block-end: var(--space-xs); }
+.module-section .panel-body > p + form, .module-section .panel-body > h3 + form { margin-block-start: var(--space-md); }
+.module-section .panel-body > .module-inline + *, .field + .module-inline { margin-block-start: var(--space-md); }
+.workspace-grid { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: var(--space-lg); align-items: start; }
+.workspace-grid > * { min-width: 0; }
+.module-rows { margin: 0; padding: 0; list-style: none; }
+.module-rows > li { padding: var(--space-md) var(--space-lg); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+.module-rows > li + li { border-block-start: 1px solid var(--color-rule); }
+.module-rows > li > .row-copy { flex: 1 1 15rem; }
+.row-copy p { margin-block-start: var(--space-2xs); }
+.row-copy strong { overflow-wrap: break-word; }
+.tagline { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-block-end: var(--space-md); }
+.tag-item { display: flex; align-items: center; gap: var(--space-xs); background: var(--color-accent-soft); padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-sm); border-radius: var(--radius-control); color: var(--color-accent); font-size: var(--text-sm); }
+.tag-remove { color: var(--color-accent); background: transparent; border: 1px solid var(--color-field); min-block-size: 32px; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-control); font-size: var(--text-xs); cursor: pointer; }
+.tag-remove:hover { background: var(--color-paper-3); }
+.result-line { margin-block-start: var(--space-md); padding: var(--space-xs) var(--space-sm); border-inline-start: 3px solid var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-size: var(--text-sm); overflow-wrap: break-word; }
+.conversation { padding: var(--space-sm) var(--space-lg); list-style: none; margin: 0; }
+.conversation li { padding-block: var(--space-sm); border-block-end: 1px solid var(--color-rule); }
+.conversation li:last-child { border-block-end: 0; }
+.conversation p { white-space: pre-line; }
+.caption-row { margin-block-start: var(--space-md); }
+.full-label { font-size: var(--text-sm); font-weight: 700; }
+.metric-sub { margin-block-start: var(--space-3xs); }
+.module-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: var(--space-md) var(--space-lg); background: var(--color-panel-muted); border-block-end: 1px solid var(--color-rule); }
+.module-kpis > div + div { border-inline-start: 1px solid var(--color-rule); padding-inline-start: var(--space-md); }
+.module-kpis dt { color: var(--color-muted); font-size: var(--text-xs); }
+.module-kpis dd { margin: 0; font: 700 var(--text-xl)/1.4 var(--font-figure); }
+.report-table { overflow-x: auto; inline-size: 100%; container-type: inline-size; }
+.report-table table { border-spacing: 0; inline-size: 100%; font-size: var(--text-sm); }
+.report-table th, .report-table td { text-align: start; padding: var(--space-sm) var(--space-md); border-block-end: 1px solid var(--color-rule); white-space: nowrap; }
+.report-table thead th { background: var(--color-panel-muted); color: var(--color-muted); }
+.report-table td[data-number] { text-align: end; font-variant-numeric: tabular-nums; }
+.report-table thead th[data-number] { text-align: end; }
+.report-table tbody th { position: sticky; inset-inline-start: 0; background: var(--color-paper-3); }
+.report-table tr:last-child > * { border-block-end: 0; }
+.nav-toggle:active { transform: translateY(1px); }
+@media (max-width: 72rem) {
+  .workbench { gap: var(--space-lg); }
+  :root { --nav-width: 189px; }
+}
+@media (max-width: 61rem) {
+  .workbench { display: block; }
+  .module-nav { border-inline-end: 0; border-block-end: 1px solid var(--color-rule); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-sm); padding: var(--space-sm) 0; }
+  .nav-group + .nav-group { margin: 0; padding: 0; border: 0; }
+  .nav-toggle:not([hidden]) { display: inline-flex; }
+  .nav-toggle { color: var(--color-accent-ink); }
+}
+@media (max-width: 45rem) {
+  .workspace-grid { grid-template-columns: minmax(0,1fr); }
+  .module-nav { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .module-nav .nav-group:first-child { grid-column: 1 / -1; }
+  .main { padding-block: var(--space-md) var(--space-xl); }
+}
+@media (max-width: 34rem) {
+  .workbench.container, .masthead .container { padding-inline: var(--space-sm); }
+  .brand { font-size: var(--text-xs); }
+  .brand-mark { display: none; }
+  .masthead-inner { flex-wrap: nowrap; }
+  .masthead-tools { gap: 0; }
+  .navigation a, .head-action, .masthead select { padding-inline: var(--space-2xs); }
+  .module-rows > li { padding-inline: var(--space-md); }
+}
+@media (forced-colors: active) {
+  .module-nav a[aria-current="page"] { border-inline-start-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">跳至主内容</a>
+<header class="masthead">
+  <div class="container masthead-inner">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>店总工作台</a>
+    <div class="masthead-tools">
+      <button id="nav-toggle" class="head-action nav-toggle" type="button" aria-controls="workbench-nav" aria-expanded="false">模块导航</button>
+      <label class="visually-hidden" for="role">当前演示身份</label>
+      <select id="role">
+        <option value="manager">店总</option>
+        <option value="caller">邀约专员</option>
+        <option value="sales">销售顾问</option>
+        <option value="operations">市场运营</option>
+      </select>
+      <button id="reset" class="head-action" type="button">重置演示</button>
+    </div>
+  </div>
+</header>
+<div class="workbench container">
+  <nav id="workbench-nav" class="module-nav" aria-label="系统模块">
+    <div class="nav-group">
+      <a href="#overview" data-nav="overview" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>经营概览</a>
+    </div>
+    <div class="nav-group">
+      <p class="nav-heading">客户运营</p>
+      <a href="#leads/L01" data-nav="leads"><span class="nav-symbol" aria-hidden="true">◷</span>外呼到店</a>
+      <a href="#customers/L01" data-nav="customers"><span class="nav-symbol" aria-hidden="true">▤</span>客户档案与标签</a>
+      <a href="#social/L01" data-nav="social"><span class="nav-symbol" aria-hidden="true">▱</span>企微与聊天邀约</a>
+      <a href="#deals" data-nav="deals"><span class="nav-symbol" aria-hidden="true">▤</span>成交与交付</a>
+      <a href="#moments" data-nav="moments"><span class="nav-symbol" aria-hidden="true">▣</span>朋友圈运营</a>
+      <a href="#lifecycle" data-nav="lifecycle"><span class="nav-symbol" aria-hidden="true">↻</span>老客维护</a>
+    </div>
+    <div class="nav-group">
+      <p class="nav-heading">门店管理</p>
+      <a href="#diagnosis" data-nav="diagnosis"><span class="nav-symbol" aria-hidden="true">◇</span>门店诊断</a>
+      <a href="#issues/I01" data-nav="issues"><span class="nav-symbol" aria-hidden="true">▥</span>巡检整改</a>
+      <a href="#reports" data-nav="reports"><span class="nav-symbol" aria-hidden="true">▧</span>经营日报</a>
+      <a href="#livereview" data-nav="livereview"><span class="nav-symbol" aria-hidden="true">▷</span>直播复盘</a>
+      <a href="#coaching" data-nav="coaching"><span class="nav-symbol" aria-hidden="true">◎</span>一线辅导</a>
+    </div>
+  </nav>
+  <main id="main" class="main" tabindex="-1">
+    <div class="page-intro"><div><h1>店总工作台</h1><p>客户运营、门店诊断、经营和一线辅导。</p></div><span class="mode">模拟数据</span></div>
+    <section class="fallback" aria-labelledby="fallback-title">
+      <h2 id="fallback-title">两条主要演示路径</h2>
+      <p>外呼到店包含模拟拨打、确认通话摘要、预约交接与登记到店。</p>
+      <p>巡检整改包含查看问题、派单、提交证据与店总验收。</p>
+      <noscript><p>启用浏览器的 JavaScript 后即可操作演示。</p></noscript>
+    </section>
+  </main>
+</div>
+<footer class="container page-foot"><span>门店演示案例</span><span>业务动作均在浏览器内模拟，进度保存在本机。</span></footer>
+<div id="announcement" class="visually-hidden" role="status" aria-live="polite"></div>
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+  <div class="dialog-inner">
+    <h1 id="reset-title">重置演示进度？</h1>
+    <p>当前浏览器里的客户记录、任务和演示数据将恢复为初始状态。</p>
+    <form method="dialog" class="form-actions">
+      <button class="button" value="cancel" autofocus>保留进度</button>
+      <button class="button primary" value="reset">确认重置</button>
+    </form>
+  </div>
+</dialog>
+<script>
+"use strict";
+
+let moduleFeedback = "";
+let reportDate = "";
+let customerQuery = "";
+
+const formerCustomers = [
+  { id: "K01", name: "何女士", source: "老客转介绍", model: "混动 SUV", intent: "已交付", owner: "王晨", summary: "关注首次保养及用车服务。" },
+  { id: "K02", name: "周先生", source: "自然到店", model: "纯电 SUV", intent: "已交付", owner: "陈晓", summary: "关注续保及两年内置换。" },
+];
+const diagnoses = [
+  { id: "D01", issue: "I01", area: "地图巡检", name: "高德门店页仍显示旧品牌", priority: "优先整改", description: "核对门店名称、门头照片、导航定位。用户端能导航至正确入口。" },
+  { id: "D02", issue: "I02", area: "直播巡检", name: "直播留资缺少到店记录", priority: "待核对", description: "把留资、接单、邀约和到店记录关联到同一条线索。" },
+  { id: "D03", issue: "I03", area: "垂媒巡检", name: "暗访回访缺少试驾邀约", priority: "优先整改", description: "模拟暗访中，回访有介绍车型，未核对客户方便到店的时间。", requirement: "用一条复查回访确认车型需求、可试驾时段和下一次联系时间。" },
+  { id: "D04", issue: "I04", area: "接待 SOP", name: "到店前准备事项需要补齐", priority: "待核对", description: "示例记录里缺少试驾路线与客户关注点的对应关系。", requirement: "复查接待卡，确认包含客户最关心的项目与试驾准备。" },
+];
+const contentTemplates = {
+  "周末试驾": "周末试驾已开放预约。想体验后排空间、城市通勤油耗或纯电车型的驾驶感受，可联系您的销售顾问确认车型和时间。",
+  "交付案例": "今天和一位新车车主完成车辆交付。提车前，我们一起核对了用车场景和车辆功能。欢迎通过您的销售顾问预约看车。",
+  "售后提醒": "近期有保养需求的车主，可以提前约一下门店服务时段。请联系您的服务顾问核对保养项目。",
+};
+const serviceTypes = ["交付回访", "保养提醒", "续保提醒", "置换跟进", "转介绍"];
+const salesChannels = ["抖音直播", "汽车之家", "自然到店", "转介绍"];
+const coachingChecks = {
+  "需求确认": "复述预算、用车场景和购车时点，至少向客户确认一个关键信息。",
+  "车型讲解": "围绕客户关注点比较车型。用一项功能和一个用车场景解释差异。",
+  "试驾与到店交接": "确认到店时间、接待人和试驾准备，当天补录实际到店结果。",
+};
+
+function demoDay(offset = 0) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Shanghai",
+  }).formatToParts(new Date(Date.now() + offset * 86400000));
+  return ["year", "month", "day"].map((kind) => parts.find(({ type }) => type === kind).value).join("-");
+}
+
+function moduleDefaults() {
+  return {
+    crm: { L01: { tags: [], wechat: "待确认", messages: [], draft: "" }, L02: { tags: ["关注纯电"], wechat: "已添加", messages: [], draft: "" }, K01: { tags: ["已交付"], wechat: "已添加", messages: [], draft: "" } },
+    diagnosticsAt: "",
+    campaigns: [],
+    serviceTasks: [
+      { id: "S01", client: "K01", type: "保养提醒", due: demoDay(2), state: "待触达", result: "" },
+      { id: "S02", client: "K02", type: "续保提醒", due: demoDay(6), state: "待触达", result: "" },
+    ],
+    dailyRows: [
+      { id: "R01", date: demoDay(), channel: "抖音直播", leads: 5, visits: 1, deals: 0 },
+      { id: "R02", date: demoDay(), channel: "汽车之家", leads: 3, visits: 1, deals: 1 },
+    ],
+    transactions: [],
+    liveReview: null,
+    coachingSummary: null,
+    coachingTasks: [],
+  };
+}
+
+function moduleViews() {
+  return { customers: customerPage, social: socialPage, moments: momentsPage, lifecycle: lifecyclePage, diagnosis: diagnosisPage, reports: reportsPage, coaching: coachingPage, deals: dealPage, livereview: liveReviewPage };
+}
+
+function allProfiles() {
+  return [...state.leads, ...formerCustomers];
+}
+
+function namedProfile(id, list = allProfiles()) {
+  return list.find((client) => client.id === id) ?? list[0];
+}
+
+function deliveredProfiles() {
+  return [...formerCustomers, ...state.leads.filter((client) => state.transactions.some((deal) => deal.client === client.id && deal.status === "已交付"))];
+}
+
+function crmOf(id) {
+  return state.crm[id] ?? { tags: [], wechat: "待确认", messages: [], draft: "" };
+}
+
+function saveCrm(id) {
+  state.crm[id] ??= crmOf(id);
+  return state.crm[id];
+}
+
+function moduleShell(title, sentence, body) {
+  const feedback = moduleFeedback ? `<p class="result-line module-feedback" tabindex="-1">${escapeHtml(moduleFeedback)}</p>` : "";
+  return `${pageIntro(title, sentence)}${feedback}${body}`;
+}
+
+function modulePanel(title, body, extra = "", action = "") {
+  return `<section class="panel module-section"><header class="panel-head"><h2>${title}</h2>${action}</header><div class="panel-body ${extra}">${body}</div></section>`;
+}
+
+function moduleButton(action, label, id = "", primary = false) {
+  return `<button type="button" class="button${primary ? " primary" : ""}" data-module="${action}" data-item="${escapeHtml(id)}">${label}</button>`;
+}
+
+function moduleForm(action, label, fields, id = "") {
+  return `<form data-module-form="${action}" data-item="${escapeHtml(id)}"><div class="fields">${fields}</div><div class="form-actions"><button class="button primary" type="submit">${label}</button></div></form>`;
+}
+
+function optionsField(label, name, choices, current = "") {
+  return `<div class="field"><label for="field-${name}">${label}</label><select name="${name}" id="field-${name}" required>${choices.map(([key, caption]) => `<option value="${escapeHtml(key)}"${key === current ? " selected" : ""}>${escapeHtml(caption)}</option>`).join("")}</select></div>`;
+}
+
+function profileLinks(view, profiles, selected) {
+  return profiles.length ? `<ul class="record-list">${profiles.map((client) => `<li><a class="record-link" href="#${view}/${client.id}"${selected === client.id ? ' aria-current="page"' : ""}><span><strong>${escapeHtml(client.name)}</strong><small>${escapeHtml(client.source)}</small></span>${badge(client.intent || "待确认")}</a></li>`).join("")}</ul>` : '<p class="empty">没有匹配的客户。试试清除搜索。</p>';
+}
+
+function overviewModules() {
+  const activeService = state.serviceTasks.filter((item) => item.state !== "已完成").length;
+  const activeCoaching = state.coachingTasks.filter((item) => item.state !== "已完成").length;
+  return `<section class="panel module-section overview-modules"><header class="panel-head"><h2>经营待办</h2><a class="route-enter" href="#reports">查看经营日报</a></header>
+    <ul class="module-rows">
+      <li><div class="row-copy"><strong>老客维护</strong><p class="text-muted">跟进保养、续保和交付回访任务</p></div><a class="route-enter" href="#lifecycle">${activeService} 项待处理</a></li>
+      <li><div class="row-copy"><strong>门店诊断</strong><p class="text-muted">检查地图、垂媒、直播和接待 SOP</p></div><a class="route-enter" href="#diagnosis">${state.diagnosticsAt ? "查看巡检结果" : "开始巡检"}</a></li>
+      <li><div class="row-copy"><strong>一线辅导</strong><p class="text-muted">从客户案例生成训练任务并记录复查</p></div><a class="route-enter" href="#coaching">${activeCoaching ? activeCoaching + " 项待完成" : "查看辅导"}</a></li>
+    </ul></section>`;
+}
+
+function customerPage(id) {
+  const profile = namedProfile(id);
+  const record = crmOf(profile.id);
+  const search = customerQuery.toLowerCase();
+  const filtered = allProfiles().filter((client) => [client.name, client.model, client.source, ...crmOf(client.id).tags].join(" ").toLowerCase().includes(search));
+  const searchBox = `<form class="module-inline module-filters" id="customer-search"><div class="field"><label for="field-customerSearch">搜索客户</label><input type="search" id="field-customerSearch" name="customerSearch" value="${escapeHtml(customerQuery)}" placeholder="姓名、车型或标签" maxlength="35"></div><button class="button" type="submit">搜索</button></form>`;
+  const transaction = state.transactions.find((item) => item.client === profile.id);
+  const stage = transaction?.status ?? (profile.id.startsWith("L") ? leadStages[profile.stage] : "已交付");
+  const detail = values([["客户来源", profile.source], ["意向车型", profile.model], ["当前阶段", stage], ["责任人", profile.owner || "待分配"], ["企微状态", record.wechat], ["客户需求", profile.summary]]);
+  const tags = record.tags.length ? `<div class="tagline">${record.tags.map((tag) => `<span class="tag-item">${escapeHtml(tag)}<button type="button" class="tag-remove" aria-label="移除${escapeHtml(tag)}标签" data-module="removeTag" data-item="${escapeHtml(tag)}">移除</button></span>`).join("")}</div>` : '<p class="text-muted">可以从客户记录提取标签，也可以手动添加。</p>';
+  return moduleShell("客户档案与标签", "从客户资料和通话里提取标签，随邀约、到店和维护一起更新。",
+    `<div class="workspace-grid"><div class="module-stack">
+      ${modulePanel(escapeHtml(profile.name), detail + `<div class="module-inline"><a class="button" href="#social/${profile.id}">查看企微跟进</a>${profile.id.startsWith("L") ? `<a class="button" href="#leads/${profile.id}">查看外呼交接</a>` : '<a class="button" href="#lifecycle">查看老客维护</a>'}</div>`)}
+      ${modulePanel("客户标签", tags + `<div class="module-inline">${moduleButton("autoTag", "从记录生成标签")}</div>` + moduleForm("addTag", "添加标签", input("新增标签", "tagName", "", "text", 'maxlength="18"')))}
+    </div>${modulePanel("客户列表", searchBox + profileLinks("customers", filtered, profile.id))}</div>`);
+}
+
+function socialPage(id) {
+  const profile = namedProfile(id);
+  const record = crmOf(profile.id);
+  const addSteps = {
+    "待确认": ["consent", "记录同意加企微"],
+    "已同意": ["addWechat", "模拟发起添加"],
+    "待通过": ["acceptWechat", "模拟客户通过"],
+  };
+  const next = addSteps[record.wechat];
+  const consent = `<p class="text-muted">当前企微状态 ${badge(record.wechat, record.wechat === "已添加" ? "green" : "blue")}</p>
+    <div class="module-inline caption-row">${next ? moduleButton(next[0], next[1], "", true) : ""}<a class="button" href="#customers/${profile.id}">查看客户档案</a></div>`;
+  const log = record.messages.length ? `<ul class="conversation">${record.messages.map(({ from, body, at }) => `<li><strong>${escapeHtml(from)}</strong> <small class="text-muted">${dateTime.format(new Date(at))}</small><p>${escapeHtml(body)}</p></li>`).join("")}</ul>` : '<p class="text-muted">对话记录会显示在这里。</p>';
+  const controls = record.wechat === "已添加"
+    ? `<div class="module-inline caption-row">${moduleButton("draftChat", "生成邀约草稿")}${record.messages.some((message) => message.from === "邀约专员") ? moduleButton("replyChat", "模拟客户回复") : ""}</div>${moduleForm("sendChat", "模拟发送", noteField("回复内容", "message", record.draft))}`
+    : '<p class="text-muted caption-row">先完成企微添加，再试着生成和发送邀约。</p>';
+  const nextAction = profile.id.startsWith("L")
+    ? `<a class="button" href="#leads/${profile.id}">转到外呼与预约记录</a>`
+    : '<a class="button" href="#lifecycle">转到老客维护</a>';
+  const appointment = state.leads.includes(profile) && profile.stage < 3 && record.wechat === "已添加" && record.messages.some(({from}) => from === "客户")
+    ? modulePanel("将企微邀约交给销售", moduleForm("chatAppointment", "预约并交给销售", input("预约到店时间", "chatDate", demoDay(4) + "T14:00", "datetime-local") + choice("接待销售", "chatOwner", salesOwners)))
+    : "";
+  return moduleShell("企微与聊天邀约", "记录客户同意后添加企微，模拟对话并接回客户的预约记录。",
+    `<div class="workspace-grid"><div class="module-stack">${modulePanel(escapeHtml(profile.name) + "的企微", consent)}${modulePanel("对话与邀约", log + controls + `<div class="module-inline caption-row">${nextAction}</div>`)}${appointment}</div>${modulePanel("选择客户", profileLinks("social", allProfiles(), profile.id))}</div>`);
+}
+
+function momentsPage() {
+  const templateKey = state.momentTemplate ?? "周末试驾";
+  const text = contentTemplates[templateKey];
+  const audience = ["已添加企微的客户", "关注纯电的客户", "已交付客户"];
+  const fields = choice("发送范围", "momentAudience", audience)
+    + input("计划发布时间", "publishTime", demoDay() + "T18:00", "datetime-local")
+    + noteField("发布文案", "momentText", text);
+  const campaigns = state.campaigns.length ? `<ul class="module-rows">${[...state.campaigns].reverse().map((item) => `<li><div class="row-copy"><strong>${escapeHtml(item.template)}</strong><p class="text-muted">${escapeHtml(showTime(item.planned))} ｜ ${escapeHtml(item.audience)}</p><p>${escapeHtml(item.text)}</p><p class="text-muted">${item.interaction ? "已记录 " + escapeHtml(namedProfile(item.interaction).name) + " 的互动" : ""}</p></div><div class="module-inline">${badge(item.state, item.state === "已模拟发布" ? "green" : "blue")}${item.state === "待发布" ? moduleButton("publishMoment", "模拟发布", item.id) : item.interaction ? `<a class="button" href="#social/${item.interaction}">查看互动跟进</a>` : moduleButton("engageMoment", "记录模拟互动", item.id)}</div></li>`).join("")}</ul>` : '<p class="empty">安排一条内容后，这里会显示排期和互动。</p>';
+  return moduleShell("朋友圈运营", "用门店素材安排内容，记录互动并回到客户跟进。",
+    `${modulePanel("编辑和排期", `<div class="module-inline">${Object.keys(contentTemplates).map((key) => moduleButton("momentTemplate", key, key)).join("")}</div>${moduleForm("scheduleMoment", "加入发布排期", fields)}`)}
+    <section class="panel module-section"><header class="panel-head"><h2>发布计划</h2></header>${campaigns}</section>`);
+}
+
+function lifecyclePage() {
+  const rows = state.serviceTasks.map((item) => {
+    const client = namedProfile(item.client, deliveredProfiles());
+    const control = item.state === "待触达" ? moduleButton("remindOld", "模拟发送提醒", item.id)
+      : item.state === "已提醒" ? moduleForm("closeService", "保存回访结果", input("回访结果", "serviceResult-" + item.id, "客户已确认，后续按约定时间联系。", "text", 'maxlength="110"'), item.id)
+      : `<a class="button" href="#customers/${client.id}">查看客户档案</a>`;
+    return `<li><div class="row-copy"><strong>${escapeHtml(client.name)} · ${escapeHtml(item.type)}</strong><p class="text-muted">${escapeHtml(item.due)} 前处理 ｜ ${escapeHtml(client.owner)}</p>${item.result ? `<p>${escapeHtml(item.result)}</p>` : ""}</div><div>${badge(item.state, item.state === "已完成" ? "green" : "blue")}${control}</div></li>`;
+  }).join("");
+  const fields = optionsField("老客户", "serviceClient", deliveredProfiles().map(({ id, name }) => [id, name]))
+    + choice("回访类型", "serviceType", serviceTypes)
+    + input("截止日期", "serviceDue", demoDay(3), "date");
+  return moduleShell("老客维护", "维护交付、保养、续保、置换和转介绍任务，记录每次触达结果。",
+    `<div class="workspace-grid"><section class="panel module-section"><header class="panel-head"><h2>维护任务</h2></header><ul class="module-rows">${rows}</ul></section>${modulePanel("安排回访", moduleForm("newService", "新增维护任务", fields))}</div>`);
+}
+
+function diagnosisPage() {
+  const views = state.diagnosticsAt
+    ? `<ul class="module-rows">${diagnoses.map((item) => {
+      const issue = state.issues.find(({ id }) => id === item.issue);
+      return `<li><div class="row-copy"><strong>${escapeHtml(item.name)}</strong><p class="text-muted">${escapeHtml(item.area)} ｜ ${escapeHtml(item.description)}</p></div><div class="module-inline">${badge(item.priority, "amber")}${issue ? `<a class="button" href="#issues/${issue.id}">查看整改工单</a>` : moduleButton("diagnosisIssue", "生成整改工单", item.id)}</div></li>`;
+    }).join("")}</ul>`
+    : '<p class="empty">检查范围包括地图信息、垂媒回访、直播线索和到店接待。运行后可逐条查看问题并派单。</p>';
+  const time = state.diagnosticsAt ? `<p class="text-muted">上次模拟巡检 ${dateTime.format(new Date(state.diagnosticsAt))}</p>` : '<p class="text-muted">开始一次检查，查看巡检结果。</p>';
+  return moduleShell("门店诊断", "按入店检查标准定位问题，把检查结果交给对应岗位整改。",
+    `${modulePanel("入店检查", time + `<div class="module-inline caption-row">${moduleButton("runDiagnosis", "运行模拟巡检", "", true)}<a class="button" href="#issues/I01">查看巡检整改</a></div>`)}
+    <section class="panel module-section"><header class="panel-head"><h2>巡检结果</h2></header>${views}</section>`);
+}
+
+function selectedReportRows() {
+  return state.dailyRows.filter((item) => !reportDate || item.date === reportDate);
+}
+
+function reportsPage() {
+  const totals = selectedReportRows().reduce((acc, item) => ({ leads: acc.leads + item.leads, visits: acc.visits + item.visits, deals: acc.deals + item.deals }), { leads: 0, visits: 0, deals: 0 });
+  const rows = selectedReportRows();
+  const table = rows.length ? `<div class="report-table" role="region" aria-label="按渠道记录的销售日报" tabindex="0"><table>
+    <caption class="visually-hidden">按渠道记录的销售日报</caption><thead><tr><th scope="col">渠道</th><th scope="col">日期</th><th scope="col" data-number>线索</th><th scope="col" data-number>到店</th><th scope="col" data-number>成交</th></tr></thead><tbody>
+    ${[...rows].reverse().map((item) => `<tr><th scope="row">${escapeHtml(item.channel)}</th><td>${escapeHtml(item.date)}</td><td data-number>${item.leads}</td><td data-number>${item.visits}</td><td data-number>${item.deals}</td></tr>`).join("")}</tbody></table></div>`
+    : '<p class="empty">这一天暂无销售日报。</p>';
+  const filter = `<form class="module-inline module-filters" id="report-filter"><div class="field"><label for="field-reportDate">按日期查看</label><input id="field-reportDate" type="date" name="reportDate" value="${escapeHtml(reportDate)}"></div><button type="submit" class="button">筛选日报</button>${moduleButton("clearReport", "显示全部")}</form>`;
+  const head = `<dl class="module-kpis" aria-label="日报录入汇总"><div><dt>已录入线索</dt><dd>${totals.leads}</dd></div><div><dt>已录入到店</dt><dd>${totals.visits}</dd></div><div><dt>已录入成交</dt><dd>${totals.deals}</dd></div></dl>`;
+  const pending = state.leads.filter((item) => item.stage === 3);
+  const open = state.issues.filter((item) => item.stage < 4);
+  const todo = [
+    [pending.length + " 条预约待销售接单", pending[0] ? "#leads/" + pending[0].id : "#leads/L01"],
+    [open.length + " 项整改待关闭", open[0] ? "#issues/" + open[0].id : "#issues/I01"],
+    [state.coachingTasks.filter((item)=>item.state !== "已完成").length + " 项辅导待完成", "#coaching"],
+  ];
+  const taskList = `<ul class="module-rows">${todo.map(([label, href]) => `<li><div class="row-copy"><strong>${escapeHtml(label)}</strong></div><a href="${href}" class="route-enter">查看</a></li>`).join("")}</ul>`;
+  const fields = choice("渠道", "reportChannel", salesChannels)
+    + input("日期", "recordDate", reportDate || demoDay(), "date")
+    + input("线索数", "leadCount", "0", "number", 'min="0" max="9999" step="1"')
+    + input("到店数", "visitCount", "0", "number", 'min="0" max="9999" step="1"')
+    + input("成交数", "dealCount", "0", "number", 'min="0" max="9999" step="1"');
+  return moduleShell("经营日报", "查看渠道日报和当前待办。示例日报按录入汇总，待办按系统动作实时计算。",
+    `<div class="workspace-grid"><div class="module-stack">
+      <section class="panel module-section"><header class="panel-head"><h2>渠道汇总</h2>${rows.length ? moduleButton("downloadReport", "下载 CSV") : ""}</header>
+        <div class="panel-body">${filter}</div>${head}${table}</section>
+      ${modulePanel("记录一条销售日报", moduleForm("recordReport", "保存日报", fields))}
+    </div><section class="panel module-section"><header class="panel-head"><h2>当前待办</h2></header>${taskList}</section></div>`);
+}
+
+function coachingPage() {
+  const summary = state.coachingSummary;
+  const lead = namedProfile(summary?.lead, state.leads);
+  const context = `<p class="text-muted">${escapeHtml(lead.name)}的客户记录与接待结果可用于演示复盘。</p>
+    <div class="module-inline caption-row"><a class="button" href="#leads/${lead.id}">查看客户过程</a></div>`;
+  const candidate = optionsField("选择案例", "coachLead", state.leads.map(({id,name})=>[id,name + "的销售案例"]), summary?.lead)
+    + choice("检查维度", "coachFocus", Object.keys(coachingChecks), summary?.focus);
+  const analysis = summary ? `<div class="source-block"><strong>${escapeHtml(summary.focus)}辅导建议</strong><p>${escapeHtml(summary.text)}</p><small>案例 ${escapeHtml(lead.name)}</small></div>` : '<p class="text-muted">生成一条辅导建议后，可以分配训练任务并跟进效果。</p>';
+  const assignment = summary
+    ? moduleForm("assignCoach", "分配训练任务", choice("负责销售", "coachOwner", salesOwners) + input("截止日期", "coachDue", demoDay(2), "date"))
+    : "";
+  const tasks = state.coachingTasks.map((task) => `<li><div class="row-copy"><strong>${escapeHtml(task.focus)}</strong><p class="text-muted">${escapeHtml(task.owner)} ｜ ${escapeHtml(task.due)} 前完成</p><p>${escapeHtml(task.result || task.text)}</p></div><div>${badge(task.state, task.state === "已完成" ? "green" : "blue")}${task.state === "待训练" ? moduleForm("closeCoach", "保存训练复查", input("复查记录", "coachResult-" + task.id, "已按要求演练并记录本次改进。", "text", 'maxlength="100"'), task.id) : ""}</div></li>`).join("");
+  return moduleShell("一线辅导", "依据一条客户案例生成辅导建议，分给销售练习并记录复查。",
+    `<div class="workspace-grid"><div class="module-stack">${modulePanel("案例复盘", context + moduleForm("generateCoach", "生成辅导建议", candidate))}${modulePanel("辅导建议与分配", analysis + assignment)}</div>
+      <section class="panel module-section"><header class="panel-head"><h2>训练任务</h2></header>${tasks ? `<ul class="module-rows">${tasks}</ul>` : '<p class="empty">任务分配后，销售可在这里记录复查。</p>'}</section></div>`);
+}
+
+function moduleCommands(view, id) {
+  switch (view) {
+    case "customers": {
+      const profile = namedProfile(id);
+      const record = saveCrm(profile.id);
+      return {
+        autoTag: () => {
+          const labels = [profile.model, profile.intent, profile.source, ...(profile.stage >= 5 ? ["已到店"] : [])].filter(Boolean);
+          record.tags = [...new Set([...record.tags, ...labels])].slice(0, 18);
+          return "已根据客户记录更新标签。";
+        },
+        addTag: ({tagName}) => {
+          if (!tagName) return "请填写标签。";
+          if (record.tags.includes(tagName)) return "这个标签已存在。";
+          if (record.tags.length >= 18) return "请移除一个现有标签后再添加。";
+          record.tags.push(tagName);
+          return "已添加客户标签。";
+        },
+        removeTag: (_, tag) => {
+          record.tags = record.tags.filter((item) => item !== tag);
+          return "已移除标签。";
+        },
+      };
+    }
+    case "social": {
+      const profile = namedProfile(id);
+      const record = saveCrm(profile.id);
+      return {
+        consent: () => {
+          if (record.wechat !== "待确认") return;
+          record.wechat = "已同意";
+          return "已记录客户同意。";
+        },
+        addWechat: () => {
+          if (record.wechat !== "已同意") return;
+          record.wechat = "待通过";
+          return "已模拟发起添加，等待客户通过。";
+        },
+        acceptWechat: () => {
+          if (record.wechat !== "待通过") return;
+          record.wechat = "已添加";
+          return "已模拟通过，您可以给客户准备一条邀约。";
+        },
+        draftChat: () => {
+          if (record.wechat !== "已添加") return;
+          record.draft = profile.id.startsWith("L")
+            ? `${profile.name}您好。我们可以为您安排${profile.model}的试驾。您方便什么时候到店？我会提前为您准备。`
+            : `${profile.name}您好，想了解一下车辆最近使用得怎么样。有保养或用车问题，欢迎告诉我们。`;
+          return "已生成可编辑的沟通草稿。";
+        },
+        sendChat: ({message}) => {
+          if (record.wechat !== "已添加" || !message) return "请输入消息内容。";
+          record.messages.push({from:"邀约专员",body:message,at:new Date().toISOString()});
+          record.draft = "";
+          return "已将模拟消息写入对话。";
+        },
+        replyChat: () => {
+          if (record.wechat !== "已添加" || !record.messages.some(({from}) => from === "邀约专员")) return;
+          const body = profile.id.startsWith("L") ? "有兴趣，想周末下午来试驾，可以帮我约一下吗？" : "谢谢，方便时我再跟您约时间。";
+          record.messages.push({from:"客户",body,at:new Date().toISOString()});
+          return "已收到一条模拟客户回复。";
+        },
+        chatAppointment: ({chatDate, chatOwner}) => {
+          if (!state.leads.includes(profile) || profile.stage > 2 || record.wechat !== "已添加" ||
+              !record.messages.some(({from}) => from === "客户") || !chatDate || !salesOwners.includes(chatOwner)) return;
+          profile.appointment = chatDate;
+          profile.owner = chatOwner;
+          profile.stage = 3;
+          profile.contactOrigin = "企微";
+          profile.history.push({ role:"caller", action:"企微预约并交接", at:new Date().toISOString(), note:`${chatOwner} / ${showTime(chatDate)}` });
+          return "已生成预约并交给销售，可进入外呼与预约记录查看。";
+        },
+      };
+    }
+    case "moments":
+      return {
+        momentTemplate: (_, key) => {
+          if (!Object.hasOwn(contentTemplates, key)) return;
+          state.momentTemplate = key;
+          return "已换用门店素材。";
+        },
+        scheduleMoment: ({momentAudience, publishTime, momentText}) => {
+          if (!momentText || !publishTime) return "请填写发布文案和排期时间。";
+          state.campaigns.push({id:nextModuleId("P"),template:state.momentTemplate || "周末试驾",audience:momentAudience,planned:publishTime,text:momentText,state:"待发布"});
+          return "已加入排期，您可以模拟发布并记录互动。";
+        },
+        publishMoment: (_, key) => {
+          const campaign = state.campaigns.find((item) => item.id === key);
+          if (!campaign || campaign.state !== "待发布") return;
+          campaign.state = "已模拟发布";
+          return "发布状态已更新，可记录客户互动。";
+        },
+        engageMoment: (_, key) => {
+          const campaign = state.campaigns.find((item) => item.id === key);
+          if (!campaign || campaign.state !== "已模拟发布" || campaign.interaction) return;
+          const client = allProfiles().find((entry) => {
+            const profile = crmOf(entry.id);
+            if (campaign.audience === "关注纯电的客户") return profile.wechat === "已添加" && entry.model.includes("纯电");
+            if (campaign.audience === "已交付客户") return profile.wechat === "已添加" && deliveredProfiles().includes(entry);
+            return profile.wechat === "已添加";
+          });
+          if (!client) return "当前范围内还没有已添加企微的客户。";
+          campaign.interaction = client.id;
+          saveCrm(client.id).messages.push({from:"客户",body:`我看到您分享的《${campaign.template}》，方便介绍一下吗？`,at:new Date().toISOString()});
+          return "已保存模拟互动，并关联到客户对话。";
+        },
+      };
+    case "lifecycle":
+      return {
+        newService: ({serviceClient, serviceType, serviceDue}) => {
+          if (!deliveredProfiles().some((item) => item.id === serviceClient) || !serviceTypes.includes(serviceType) || !serviceDue) return;
+          state.serviceTasks.push({id:nextModuleId("S"),client:serviceClient,type:serviceType,due:serviceDue,state:"待触达",result:""});
+          return "已新增老客维护任务。";
+        },
+        remindOld: (_, key) => {
+          const task = state.serviceTasks.find((item) => item.id === key);
+          if (!task || task.state !== "待触达") return;
+          task.state = "已提醒";
+          return "已模拟触达，可以保存回访结果。";
+        },
+        closeService: (form, key) => {
+          const task = state.serviceTasks.find((item) => item.id === key);
+          const result = form["serviceResult-" + key];
+          if (!task || task.state !== "已提醒" || !result) return;
+          task.result = result;
+          task.state = "已完成";
+          return "已保存老客回访结果。";
+        },
+      };
+    case "diagnosis":
+      return {
+        runDiagnosis: () => {
+          state.diagnosticsAt = new Date().toISOString();
+          return "模拟巡检已完成，可直接转为整改任务。";
+        },
+        diagnosisIssue: (_, key) => {
+          const item = diagnoses.find((entry) => entry.id === key);
+          if (!item || !state.diagnosticsAt || state.issues.some(({id}) => id === item.issue)) return;
+          state.issues.push({id:item.issue,name:item.name,source:item.area,origin:"本次模拟门店诊断发现。",description:item.description,requirement:item.requirement,stage:0,history:[]});
+          return "已生成工单，进入巡检整改即可分派。";
+        },
+      };
+    case "reports":
+      return {
+        downloadReport: () => {
+          const rows = selectedReportRows().map((item) => [item.channel,item.date,item.leads,item.visits,item.deals]);
+          if (!rows.length) return;
+          const csv = ["渠道,日期,线索,到店,成交",...rows.map((row)=>row.join(","))].join("\r\n");
+          const url = URL.createObjectURL(new Blob(["\ufeff",csv], {type:"text/csv;charset=utf-8"}));
+          const link = Object.assign(document.createElement("a"), {href:url,download:"经营日报-演示.csv"});
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          return "日报已导出为 CSV。";
+        },
+        clearReport: () => {
+          reportDate = "";
+          return "已显示所有日报。";
+        },
+        recordReport: ({reportChannel, recordDate, leadCount, visitCount, dealCount}) => {
+          const counts = [leadCount, visitCount, dealCount].map(Number);
+          if (!salesChannels.includes(reportChannel) || !recordDate || counts.some((value)=>!Number.isInteger(value) || value<0 || value>9999)) return;
+          const existing = state.dailyRows.find((item) => item.channel === reportChannel && item.date === recordDate);
+          const entry = { date:recordDate,channel:reportChannel,leads:counts[0],visits:counts[1],deals:counts[2] };
+          if (existing) Object.assign(existing, entry);
+          else state.dailyRows.push({id:nextModuleId("R"),...entry});
+          reportDate = recordDate;
+          return "已保存所选日期和渠道的日报。";
+        },
+      };
+    case "coaching":
+      return {
+        generateCoach: ({coachLead, coachFocus}) => {
+          const lead = state.leads.find(({id})=>id===coachLead);
+          if (!lead || !Object.hasOwn(coachingChecks,coachFocus)) return;
+          state.coachingSummary = {lead:lead.id,focus:coachFocus,text:`${lead.name}关注的是${lead.model}。围绕本次记录练习：${coachingChecks[coachFocus]}`};
+          return "已生成辅导建议，可以分配训练。";
+        },
+        assignCoach: ({coachOwner, coachDue}) => {
+          if (!state.coachingSummary || !salesOwners.includes(coachOwner) || !coachDue) return;
+          state.coachingTasks.push({id:nextModuleId("C"),...state.coachingSummary,owner:coachOwner,due:coachDue,state:"待训练",result:""});
+          return "已将训练分配给销售。";
+        },
+        closeCoach: (fields, key) => {
+          const task = state.coachingTasks.find((item)=>item.id===key);
+          const result = fields["coachResult-" + key];
+          if (!task || task.state !== "待训练" || !result) return;
+          task.result = result;
+          task.state = "已完成";
+          return "已保存训练复查，任务已完成。";
+        },
+      };
+    case "deals":
+      return { recordDeal, confirmDelivery: (_, key) => confirmDelivery(key) };
+    case "livereview":
+      return { createLiveReview, addLiveIssue };
+    default:
+      return {};
+  }
+}
+
+function nextModuleId(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function runModuleAction(action, key, fields) {
+  const current = route();
+  if (!Object.hasOwn(moduleViews(), current.view)) return;
+  const commands = moduleCommands(current.view, current.id);
+  if (!Object.hasOwn(commands, action)) return;
+  const result = commands[action](fields, key);
+  if (!result) return;
+  moduleFeedback = result;
+  save();
+  const priorY = window.scrollY;
+  render();
+  window.scrollTo({top:priorY,behavior:"instant"});
+  announce(result);
+}
+
+function collapseWorkbenchNav() {
+  const button = document.querySelector("#nav-toggle");
+  button.setAttribute("aria-expanded", "false");
+  document.querySelector("#workbench-nav").hidden = matchMedia("(max-width: 61rem)").matches;
+}
+
+function setupModules() {
+  const nav = document.querySelector("#workbench-nav");
+  const button = document.querySelector("#nav-toggle");
+  const narrow = matchMedia("(max-width: 61rem)");
+  collapseWorkbenchNav();
+  narrow.addEventListener("change", collapseWorkbenchNav);
+  button.addEventListener("click", () => {
+    nav.hidden = !nav.hidden;
+    button.setAttribute("aria-expanded", String(!nav.hidden));
+  });
+  nav.addEventListener("click", (event) => {
+    if (event.target.closest("[data-nav]")) collapseWorkbenchNav();
+  });
+  main.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!form.matches("[data-module-form],#customer-search,#report-filter")) return;
+    event.preventDefault();
+    const fields = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key,value.trim()]));
+    if (form.id === "customer-search") {
+      customerQuery = fields.customerSearch;
+      render("#field-customerSearch");
+      announce("已更新客户搜索结果。");
+    } else if (form.id === "report-filter") {
+      reportDate = fields.reportDate;
+      render("#field-reportDate");
+      announce("已筛选日报。");
+    } else {
+      runModuleAction(form.dataset.moduleForm, form.dataset.item, fields);
+    }
+  });
+  main.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-module]");
+    if (trigger) runModuleAction(trigger.dataset.module, trigger.dataset.item, {});
+  });
+}
+
+const liveSessions = [
+  { id: "room1", name: "混动 SUV 午间试驾介绍", source: "抖音直播", summary: "03:12 主播介绍后排空间，回应了家庭出行需求。08:40 介绍到店试驾时缺少具体预约动作。", assignment: "在下一场直播结束前清楚说明如何留资，提示按车型确认试驾时段。", issue: "I05" },
+  { id: "room2", name: "纯电车型晚间答疑", source: "抖音直播", summary: "02:18 主播回答了充电问题。07:06 顾客询问冬季续航，建议补充适用条件与实测场景。", assignment: "使用门店认可的续航资料补充冬季出行情景，引导顾客预约体验。", issue: "I06" },
+];
+
+function dealPage() {
+  const available = state.leads.filter((lead) => lead.stage === 5 && !state.transactions.some((item) => item.client === lead.id));
+  const form = available.length
+    ? moduleForm("recordDeal", "登记成交", optionsField("已到店客户", "dealClient", available.map((lead) => [lead.id, lead.name + " / " + lead.model])) + input("成交日期", "dealDate", demoDay(), "date"))
+    : '<p class="text-muted">外呼或企微预约完成到店登记后，客户会进入可录入成交的名单。</p><div class="module-inline caption-row"><a class="button" href="#leads/L01">查看到店记录</a></div>';
+  const items = state.transactions.map((item) => {
+    const profile = namedProfile(item.client);
+    const action = item.status === "已交付" ? '<a class="button" href="#lifecycle">查看交付回访</a>' : moduleButton("confirmDelivery", "确认交付并安排回访", item.id);
+    return `<li><div class="row-copy"><strong>${escapeHtml(profile.name)} · ${escapeHtml(profile.model)}</strong><p class="text-muted">${escapeHtml(item.date)} 登记成交</p></div><div class="module-inline">${badge(item.status, item.status === "已交付" ? "green" : "blue")}${action}</div></li>`;
+  }).join("");
+  return moduleShell("成交与交付", "登记已到店客户的成交结果，交付后自动生成老客回访任务。",
+    `${modulePanel("登记成交", form)}<section class="panel module-section"><header class="panel-head"><h2>成交记录</h2></header>${items ? `<ul class="module-rows">${items}</ul>` : '<p class="empty">登记成交后，这里可以跟进车辆交付。</p>'}</section>`);
+}
+
+function recordDeal({ dealClient, dealDate }) {
+  const lead = state.leads.find(({ id }) => id === dealClient);
+  if (!lead || lead.stage !== 5 || !dealDate || state.transactions.some((item) => item.client === dealClient)) return;
+  state.transactions.push({ id:nextModuleId("T"),client:dealClient,date:dealDate,status:"待交付" });
+  return "已登记成交，等待交付。";
+}
+
+function confirmDelivery(key) {
+  const deal = state.transactions.find((item) => item.id === key);
+  if (!deal || deal.status !== "待交付") return;
+  deal.status = "已交付";
+  deal.deliveredDate = demoDay();
+  state.serviceTasks.push({id:nextModuleId("S"),client:deal.client,type:"交付回访",due:demoDay(2),state:"待触达",result:""});
+  const profile = saveCrm(deal.client);
+  if (!profile.tags.includes("已交付")) profile.tags = ["已交付", ...profile.tags].slice(0,18);
+  return "已登记交付，并在老客维护里创建交付回访。";
+}
+
+function liveReviewPage() {
+  const item = liveSessions.find(({id})=>id===state.liveReview);
+  const form = moduleForm("createLiveReview", "生成模拟直播复盘", optionsField("选择直播场次", "liveSession", liveSessions.map((session)=>[session.id, session.name]), item?.id));
+  const related = item && state.issues.some(({id})=>id===item.issue);
+  const content = item
+    ? `<div class="source-block"><strong>${escapeHtml(item.name)}</strong><p>${escapeHtml(item.summary)}</p><small>${escapeHtml(item.source)}模拟话术片段</small></div><h3>下场直播改进</h3><p>${escapeHtml(item.assignment)}</p><div class="module-inline caption-row">${related ? `<a class="button" href="#issues/${item.issue}">查看直播整改工单</a>` : moduleButton("addLiveIssue","转为直播整改工单",item.id,true)}<a class="button" href="#reports">查看渠道日报</a></div>`
+    : '<p class="text-muted">选择一场演示直播，查看带时间点的发现和可执行的改进建议。</p>';
+  return moduleShell("直播复盘", "按场次看话术、互动与邀约动作，把需要改善的内容交给市场运营。",
+    `${modulePanel("直播场次",form)}${modulePanel("复盘结果",content)}`);
+}
+
+function createLiveReview({ liveSession }) {
+  if (!liveSessions.some(({id})=>id===liveSession)) return;
+  state.liveReview = liveSession;
+  return "已生成直播复盘，可将建议转为整改任务。";
+}
+
+function addLiveIssue(_, key) {
+  const item = liveSessions.find(({id})=>id===key);
+  if (!item || state.liveReview !== key || state.issues.some(({id})=>id===item.issue)) return;
+  state.issues.push({id:item.issue,name:item.name+"的直播改进",source:"直播复盘",origin:"模拟直播复盘发现。",description:item.summary,requirement:item.assignment,stage:0,history:[]});
+  return "已创建直播整改工单。";
+}
+
+"use strict";
+
+const storageKey = "dealer-workbench-demo-v1";
+const roles = { manager: "店总", caller: "邀约专员", sales: "销售顾问", operations: "市场运营" };
+const salesOwners = ["王晨", "陈晓"];
+const marketOwners = ["张悦", "周宁"];
+const leadStages = ["待外呼", "待确认摘要", "待预约", "待销售接单", "待到店", "已到店"];
+const issueStages = ["待派单", "待运营接单", "整改中", "待店总验收", "已关闭"];
+const leadSteps = ["外呼", "确认摘要", "预约交接", "销售接单", "登记到店"];
+const issueSteps = ["问题发现", "店总派单", "运营接单", "提交证据", "店总验收"];
+
+function startingData() {
+  return {
+    ...moduleDefaults(),
+    leads: [
+      { id: "L01", name: "林先生", source: "抖音直播留资", model: "混动 SUV", budget: "15 万元以内", intent: "高意向", summary: "家庭通勤和周末出行，想比较后排空间及油耗，计划周六到店试驾。", transcript: "00:12 邀约专员：您想先了解哪款车？\n00:19 客户：想看看混动 SUV，预算十五万以内。也看了另一款，主要比较后排和油耗。\n00:42 客户：周六下午可以带家人过来试一下。", stage: 0, history: [] },
+      { id: "L02", name: "陈女士", source: "汽车之家留资", model: "纯电 SUV", budget: "18 万元左右", intent: "中意向", summary: "主要用于市区通勤，关心冬季续航和家用充电，想先了解试驾安排。", transcript: "00:19 客户：平时主要市区通勤，想了解一下冬天的续航。\n00:36 客户：先看看你们什么时候能安排试驾。", stage: 0, history: [] },
+    ],
+    issues: [
+      { id: "I01", name: "高德门店页仍显示旧品牌", source: "地图巡检", origin: "访谈提到地图仍展示旧品牌。以下工单、人员和整改过程均为演示。", description: "旧品牌信息可能使客户导航到店前产生疑惑。请核对高德门店名称、门头照片和导航定位，更新后从用户端复查。", requirement: "门店名称和门头照片与现状一致，用户端导航能到达正确门店。", stage: 0, history: [] },
+      { id: "I02", name: "直播留资缺少到店记录", source: "直播巡检", origin: "模拟巡检条目。", description: "直播数据和门店到店登记缺少可对应的记录。请用演示线索补齐来源和到店状态。", requirement: "可对应示例线索的来源、跟进人和到店状态。", stage: 0, history: [] },
+    ],
+  };
+}
+
+let storageAvailable = true;
+function getState() {
+  const initial = startingData();
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved?.leads?.length && saved?.issues?.length) return { ...initial, ...saved };
+  } catch {
+    storageAvailable = false;
+  }
+  return initial;
+}
+
+let state = getState();
+let role = "manager";
+const main = document.querySelector("#main");
+const audience = document.querySelector("#role");
+const liveRegion = document.querySelector("#announcement");
+const dialog = document.querySelector("#reset-dialog");
+const localNote = document.querySelector(".page-foot span:last-child");
+const dateTime = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+const htmlChars = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => htmlChars[character]);
+}
+
+function updateStorageNotice() {
+  if (!storageAvailable) localNote.textContent = "浏览器限制本机存储。进度可在当前页面使用，刷新后恢复初始状态。";
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  updateStorageNotice();
+}
+
+function route() {
+  const [view, id] = location.hash.slice(1).split("/");
+  if (Object.hasOwn(moduleViews(), view)) return { view, id };
+  if (!["leads", "issues"].includes(view)) return { view: "overview" };
+  const records = state[view];
+  return { view, record: records.find((item) => item.id === id) ?? records[0] };
+}
+
+function announce(message) {
+  liveRegion.textContent = message;
+}
+
+function showTime(string) {
+  return string.replace("T", " ");
+}
+
+function badge(label, tone = "neutral") {
+  return `<span class="badge" data-tone="${tone}">${escapeHtml(label)}</span>`;
+}
+
+function statusBadge(view, stage) {
+  const isLead = view === "leads";
+  const labels = isLead ? leadStages : issueStages;
+  const tone = stage === labels.length - 1 ? "green" : stage === 0 ? "amber" : "blue";
+  return badge(labels[stage], tone);
+}
+
+function pageIntro(title, detail) {
+  return `<div class="page-intro"><div><h1 tabindex="-1">${title}</h1><p>${detail}</p></div><span class="mode">模拟数据</span></div>`;
+}
+
+function linkedRecord(view, item, selected) {
+  const href = `#${view}/${item.id}`;
+  const mode = selected ? ' aria-current="page"' : "";
+  const source = item.owner ? `${item.source} / ${item.owner}` : item.source;
+  return `<li><a class="record-link" href="${href}"${mode}>
+    <span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(source)}</small></span>${statusBadge(view, item.stage)}
+  </a></li>`;
+}
+
+function queueRow(view, item) {
+  return `<li><a class="queue-link" href="#${view}/${item.id}">
+    <span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.owner || item.source)}</small></span>${statusBadge(view, item.stage)}
+  </a></li>`;
+}
+
+function overview() {
+  const leads = state.leads;
+  const issues = state.issues;
+  const stats = [
+    [leads.filter(({stage}) => stage < 3).length, "待完成邀约"],
+    [leads.filter(({stage}) => stage === 3 || stage === 4).length, "已预约待到店"],
+    [leads.filter(({stage}) => stage === 5).length, "已确认到店"],
+    [issues.filter(({stage}) => stage < 4).length, "待关闭整改"],
+  ];
+  const followups = [...leads.filter((item) => item.stage !== 5), ...issues.filter((item) => item.stage !== 4)];
+  return `${pageIntro("店总工作台", "从客户跟进到店长验收，查看门店当前的进展和待办。")}
+    <div class="stats" aria-label="演示记录汇总">${stats.map(([number, label]) => `<div><strong>${number}</strong><span>${label}</span></div>`).join("")}</div>
+    <div class="route-grid" aria-label="演示流程">
+      <a class="route" href="#leads/L01"><div><h2>外呼到店</h2><p class="route-meta">通话摘要、邀约交接、销售接单、到店登记</p></div><span class="route-enter">进入外呼</span></a>
+      <a class="route" href="#issues/I01"><div><h2>店长派单整改</h2><p class="route-meta">巡检问题、岗位派单、证据提交、店总验收</p></div><span class="route-enter">进入整改</span></a>
+    </div>
+    ${overviewModules()}
+    <div class="overview-grid">
+      <section class="panel" aria-labelledby="queue-title"><div class="panel-head"><h2 id="queue-title">待处理记录</h2></div>
+      ${followups.length ? `<ul class="queue">${followups.map((item) => queueRow(item.id.startsWith("L") ? "leads" : "issues", item)).join("")}</ul>` : '<p class="empty">待处理记录已清空。重置演示可重新体验。</p>'}</section>
+      <section class="panel" aria-labelledby="closed-title"><div class="panel-head"><h2 id="closed-title">已完成记录</h2></div>
+      ${stats[2][0] + issues.filter((item) => item.stage === 4).length ? `<ul class="queue">${leads.filter((item) => item.stage === 5).map((item) => queueRow("leads", item)).join("")}${issues.filter((item) => item.stage === 4).map((item) => queueRow("issues", item)).join("")}</ul>` : '<p class="empty">登记到店或确认整改通过后，记录会出现在这里。</p>'}</section>
+    </div>`;
+}
+
+function stepper(labels, active, complete) {
+  return `<ol class="steps" aria-label="流程步骤">${labels.map((label, index) => {
+    const passed = complete || active > index;
+    const current = !complete && active === index;
+    return `<li${current ? ' aria-current="step"' : ""}${passed ? ' class="passed"' : ""}><span class="step-mark" aria-hidden="true">${passed ? "✓" : index + 1}</span><span class="visually-hidden">${passed ? "已完成 " : ""}</span>${label}</li>`;
+  }).join("")}</ol>`;
+}
+
+function history(items, origin) {
+  return `<section class="panel" aria-labelledby="history-title">
+    <div class="panel-head"><h2 id="history-title">操作记录</h2></div>
+    <ol class="timeline">${[...items].reverse().map((item) => `<li><strong>${escapeHtml(item.action)} / ${escapeHtml(roles[item.role])}</strong><time datetime="${escapeHtml(item.at)}">${dateTime.format(new Date(item.at))}</time>${item.note ? `<p>${escapeHtml(item.note)}</p>` : ""}</li>`).join("")}<li><strong>${origin}</strong><p>原型预置记录</p></li></ol>
+  </section>`;
+}
+
+function values(records) {
+  return `<dl class="records">${records.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>`;
+}
+
+function actionForm(requiredRole, heading, description, form) {
+  const enabled = role === requiredRole;
+  return `<section aria-labelledby="action-title">
+    <div class="action-head"><h3 id="action-title" tabindex="-1">${heading}</h3><span class="actor">操作岗位：${roles[requiredRole]}</span></div>
+    <p class="action-desc">${description}</p>
+    ${enabled ? form : `<button class="button primary actor-switch" type="button" data-role="${requiredRole}">切换为${roles[requiredRole]}</button>`}
+  </section>`;
+}
+
+function formAction(action, label, fields = "", second = "") {
+  return `<form data-action="${action}">${fields ? `<div class="fields">${fields}</div>` : ""}<p class="error" data-form-error role="alert" hidden></p><div class="form-actions"><button class="button primary" type="submit" value="${action}">${label}</button>${second}</div></form>`;
+}
+
+function input(label, name, value, type = "text", extra = "") {
+  return `<div class="field"><label for="field-${name}">${label}</label><input id="field-${name}" type="${type}" name="${name}" value="${escapeHtml(value)}" ${extra} required></div>`;
+}
+
+function choice(label, name, options, selected = "") {
+  return `<div class="field"><label for="field-${name}">${label}</label><select id="field-${name}" name="${name}" required>${options.map((item) => `<option${item === selected ? " selected" : ""}>${escapeHtml(item)}</option>`).join("")}</select></div>`;
+}
+
+function noteField(label, name, value) {
+  return `<div class="field wide"><label for="field-${name}">${label}</label><textarea id="field-${name}" name="${name}" rows="2" maxlength="360" required>${escapeHtml(value)}</textarea></div>`;
+}
+
+function leadAction(item) {
+  switch (item.stage) {
+    case 0:
+      return actionForm("caller", "发起模拟外呼", "完成一次模拟通话后，核对转写和整理出的客户信息。", formAction("dial", "模拟拨打"));
+    case 1:
+      return actionForm("caller", "确认通话摘要", "可校对意向、车型、预算和客户需求。", formAction("confirm", "保存通话摘要",
+        choice("购车意向", "intent", ["高意向", "中意向", "低意向"], item.intent) +
+        input("意向车型", "model", item.model, "text", 'maxlength="48"') +
+        input("预算", "budget", item.budget, "text", 'maxlength="32"') +
+        noteField("客户需求与约定", "summary", item.summary)));
+    case 2:
+      return actionForm("caller", "预约到店并指派销售", "销售收到预约后，需要确认接单。", formAction("book", "预约并交接",
+        input("到店时间", "appointment", demoDay(4) + "T14:00", "datetime-local", `min="${demoDay()}T00:00"`) +
+        choice("接待销售", "owner", salesOwners)));
+    case 3:
+      return actionForm("sales", "确认接手预约", "阅读接待卡后，确认本次预约由自己跟进。", formAction("takeLead", "销售确认接单"));
+    case 4:
+      return actionForm("sales", "登记客户到店", "客户到店后补录接待结果，经营概览同步更新。", formAction("arrival", "确认到店",
+        noteField("接待结果", "result", "客户到店完成试驾，约定下次比较配置与报价。")));
+    default:
+      return `<div class="outcome"><h3 tabindex="-1" id="action-title">已确认到店</h3><p>${escapeHtml(item.result)}</p></div>`;
+  }
+}
+
+function leadContext(item) {
+  const details = item.stage >= 2 ? values([["意向车型", item.model], ["预算", item.budget], ["购车意向", item.intent], ["预约时间", item.appointment ? showTime(item.appointment) : "待预约"], ["接待销售", item.owner || "待指派"], ["客户需求", item.summary]]) : "";
+  const preparation = item.stage >= 3 ? `<div class="source-block"><strong>到店接待卡</strong><p>先复述客户需求：${escapeHtml(item.summary)}\n准备${escapeHtml(item.model)}的对应配置和试驾路线，接待时确认客户最想比较的项目。</p></div>` : "";
+  const transcript = item.contactOrigin === "企微" ? `<p class="caption-row"><a class="button" href="#social/${item.id}">查看企微对话</a></p>` : item.stage === 1 ? `<div class="source-block"><strong>模拟通话转写</strong><p>${escapeHtml(item.transcript)}</p></div>` : item.stage >= 2 ? `<details><summary>查看模拟通话转写</summary><div class="source-block"><p>${escapeHtml(item.transcript)}</p></div></details>` : "";
+  return details + preparation + transcript;
+}
+
+function issueAction(item) {
+  switch (item.stage) {
+    case 0:
+      return actionForm("manager", "派给责任岗位", "给市场运营一个明确的截止日期和验收要求。", formAction("assign", "发布整改任务",
+        choice("市场运营", "owner", marketOwners) +
+        input("完成期限", "due", demoDay(2), "date", `min="${demoDay()}"`) +
+        noteField("验收要求", "requirement", item.requirement)));
+    case 1:
+      return actionForm("operations", "市场运营接单", "接单后开始整改，并按要求提交用户端复查证据。", formAction("takeIssue", "运营确认接单"));
+    case 2:
+      return actionForm("operations", "提交整改证据", "写明改了什么、在哪里复查以及结果。预填内容为模拟证据，可编辑。", formAction("evidence", "提交店总验收",
+        noteField("整改证据", "evidence", item.id === "I01" ? "已在演示记录中更新高德门店名称和门头照片。用户端复查时，名称与现门头一致，导航指向门店入口。" : item.id === "I02" ? "从演示直播线索抽查两条，均可查看来源、跟进人和到店记录。" : "已完成演示复查。" + item.requirement)));
+    case 3:
+      return actionForm("manager", "店总验收", "对照验收要求和提交证据。需要返工时填写原因，再退回运营。", formAction("approve", "验收通过",
+        `<label class="field wide"><span>验收备注（选填，退回时必填）</span><textarea name="review" rows="2" maxlength="360" placeholder="例如：用户端名称、照片和导航已核对。"></textarea></label>`,
+        '<button class="button" type="submit" value="return">退回整改</button>'));
+    default:
+      return `<div class="outcome"><h3 tabindex="-1" id="action-title">验收通过，工单已关闭</h3><p>${escapeHtml(item.review || "已按要求完成复查。")}</p></div>`;
+  }
+}
+
+function issueContext(item) {
+  return `<div class="source-block"><strong>巡检发现</strong><p>${escapeHtml(item.description)}</p><small>${escapeHtml(item.origin)}</small></div>`
+    + (item.owner ? values([["责任人", item.owner], ["完成期限", item.due], ["验收要求", item.requirement]]) : "")
+    + (item.evidence && item.stage >= 3 ? `<div class="source-block"><strong>本次提交的模拟证据</strong><p>${escapeHtml(item.evidence)}</p></div>` : "")
+    + (item.returnNote && item.stage === 2 ? `<div class="source-block"><strong>退回原因</strong><p>${escapeHtml(item.returnNote)}</p></div>` : "");
+}
+
+function detail(view, item) {
+  const isLead = view === "leads";
+  const title = isLead ? "外呼到店" : "巡检整改";
+  const detailText = isLead ? "从一次通话跟进到实际到店，完整记录岗位交接和结果。" : "查看巡检证据、指派责任人，验收通过后关闭工单。";
+  const complete = item.stage === (isLead ? 5 : 4);
+  const steps = isLead ? item.contactOrigin === "企微" ? ["企微沟通", "确认需求", ...leadSteps.slice(2)] : leadSteps : issueSteps;
+  const subtitle = isLead ? `线索 ${item.id} / ${item.source}` : `工单 ${item.id} / ${item.source}`;
+  return `${pageIntro(title, detailText)}
+    <div class="detail-grid">
+      <article class="panel panel-body" aria-labelledby="record-title">
+        <div class="record-heading"><div><h2 id="record-title">${escapeHtml(item.name)}</h2><p>${escapeHtml(subtitle)}</p></div>${statusBadge(view, item.stage)}</div>
+        ${stepper(steps, isLead ? item.stage : item.stage + 1, complete)}
+        <div id="record-context">${isLead ? leadContext(item) : issueContext(item)}</div>
+        ${isLead ? leadAction(item) : issueAction(item)}
+      </article>
+      <aside class="detail-aside" aria-label="记录与进度">
+        <section class="panel" aria-labelledby="list-title"><div class="panel-head"><h2 id="list-title">${isLead ? "线索列表" : "工单列表"}</h2></div>
+        <ul class="record-list">${state[view].map((entry) => linkedRecord(view, entry, entry.id === item.id)).join("")}</ul></section>
+        ${history(item.history, isLead ? "线索已录入" : "巡检发现问题")}
+      </aside>
+    </div>`;
+}
+
+function render(focus = "") {
+  const current = route();
+  const modulePage = moduleViews()[current.view];
+  main.innerHTML = current.view === "overview" ? overview() : modulePage ? modulePage(current.id) : detail(current.view, current.record);
+  document.querySelectorAll("[data-nav]").forEach((link) => {
+    if (link.dataset.nav === current.view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  audience.value = role;
+  if (focus) document.querySelector(focus)?.focus({ preventScroll: focus !== "#action-title" });
+}
+
+const leadTransitions = {
+  dial:     [0, "caller", 1, "完成模拟外呼", []],
+  confirm:  [1, "caller", 2, "已确认通话摘要", ["intent", "model", "budget", "summary"]],
+  book:     [2, "caller", 3, "已预约并交接", ["appointment", "owner"]],
+  takeLead: [3, "sales", 4, "已接单", []],
+  arrival:  [4, "sales", 5, "已确认到店", ["result"]],
+};
+const issueTransitions = {
+  assign:    [0, "manager", 1, "已发布整改任务", ["owner", "due", "requirement"]],
+  takeIssue: [1, "operations", 2, "已接单", []],
+  evidence:  [2, "operations", 3, "已提交整改证据", ["evidence"]],
+  approve:   [3, "manager", 4, "验收通过，已关闭", []],
+  return:    [3, "manager", 2, "已退回整改", ["review"]],
+};
+
+function processAction(event) {
+  const form = event.target;
+  if (!form.matches("form[data-action]")) return;
+  event.preventDefault();
+  const { view, record } = route();
+  const action = event.submitter?.value || form.dataset.action;
+  const transition = (view === "leads" ? leadTransitions : issueTransitions)[action];
+  if (!record || !transition) return;
+  const [from, neededRole, next, label, required] = transition;
+  if (record.stage !== from || role !== neededRole) return;
+  const fields = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+  const absent = required.find((key) => !fields[key]);
+  if (absent) {
+    const notice = form.querySelector("[data-form-error]");
+    notice.textContent = absent === "review" ? "退回前请填写验收备注。" : "请填写该项，再继续操作。";
+    notice.hidden = false;
+    form.elements.namedItem(absent)?.focus();
+    return;
+  }
+
+  const notes = {
+    book: fields.appointment ? `${fields.owner} / ${showTime(fields.appointment)}` : "",
+    assign: fields.due ? `${fields.owner} / ${fields.due} 前完成` : "",
+    evidence: fields.evidence,
+    arrival: fields.result,
+    approve: fields.review,
+    return: fields.review,
+  };
+  Object.assign(record, fields);
+  if (action === "return") record.returnNote = fields.review;
+  record.stage = next;
+  record.history.push({ role, action: label, at: new Date().toISOString(), note: notes[action] || "" });
+  save();
+  render("#action-title");
+  announce(label);
+}
+
+main.addEventListener("submit", processAction);
+main.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-role]");
+  if (!trigger) return;
+  role = trigger.dataset.role;
+  render("#action-title");
+  announce(`当前演示身份：${roles[role]}`);
+});
+audience.addEventListener("change", () => {
+  role = audience.value;
+  render();
+});
+window.addEventListener("hashchange", () => {
+  collapseWorkbenchNav();
+  moduleFeedback = "";
+  render("#main h1");
+  window.scrollTo(0, 0);
+});
+window.addEventListener("storage", (event) => {
+  if (event.key !== storageKey) return;
+  state = getState();
+  render();
+});
+document.querySelector("#skip").addEventListener("click", (event) => {
+  event.preventDefault();
+  main.focus();
+});
+document.querySelector("#reset").addEventListener("click", () => dialog.showModal());
+dialog.addEventListener("close", () => {
+  const answer = dialog.returnValue;
+  dialog.returnValue = "";
+  if (answer !== "reset") return;
+  moduleFeedback = reportDate = customerQuery = "";
+  state = startingData();
+  role = "manager";
+  save();
+  if (location.hash !== "#overview") location.hash = "#overview";
+  else render();
+  announce("演示已重置");
+});
+updateStorageNotice();
+setupModules();
+render();
+</script>
+</body>
+</html>
